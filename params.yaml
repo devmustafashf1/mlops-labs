@@ -1,2 +1,3 @@
 trees: 100
 depth: 5
+min_accuracy: 0.9

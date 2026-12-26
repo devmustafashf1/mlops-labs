@@ -6,8 +6,14 @@ python src/data.py
 echo "2. Tests"
 pytest -q
 
-echo "3. Train and quality gate"
+echo "3. Train"
 python src/train.py
 
-echo "4. Predict"
+echo "4. Promote"
+python src/promote.py
+
+echo "5. Quality gate"
+python src/evaluate.py
+
+echo "6. Predict"
 python src/predict.py
