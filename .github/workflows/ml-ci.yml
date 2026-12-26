@@ -1,0 +1,25 @@
+name: ML CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      - run: python src/data.py
+      - run: pytest -q
+      - run: python src/train.py
+      - run: python src/promote.py
+      - run: python src/evaluate.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: model
+          path: model/
