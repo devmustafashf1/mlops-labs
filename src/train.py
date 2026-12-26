@@ -1,33 +1,40 @@
 import mlflow
 import mlflow.sklearn
-from sklearn.datasets import load_wine
+import pandas as pd                      # CHANGED: reads CSV
+import yaml                              # CHANGED: reads settings
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import train_test_split
 
-# Where MLflow keeps its records
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_experiment("wine")
 
-# 1. Load data
-X, y = load_wine(return_X_y=True)
+# CHANGED: settings come from params.yaml
+with open("params.yaml") as f:
+    params = yaml.safe_load(f)
+trees = params["trees"]
+depth = params["depth"]
 
-# 2. Split
+# CHANGED: data comes from the CSV
+df = pd.read_csv("data/wine.csv")
+X = df.drop(columns="target").values
+y = df["target"].values
+
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
 
 with mlflow.start_run():
-    # 3. Train
-    model = RandomForestClassifier(n_estimators=100, random_state=42)
+    model = RandomForestClassifier(
+        n_estimators=trees, max_depth=depth, random_state=42
+    )
     model.fit(X_train, y_train)
 
-    # 4. Test
     accuracy = accuracy_score(y_test, model.predict(X_test))
     print("Accuracy:", accuracy)
 
-    # 5. Record setting, score and model
-    mlflow.log_param("n_estimators", 100)
+    mlflow.log_param("trees", trees)     # CHANGED
+    mlflow.log_param("depth", depth)     # CHANGED
     mlflow.log_metric("accuracy", accuracy)
     mlflow.sklearn.log_model(
         model,
